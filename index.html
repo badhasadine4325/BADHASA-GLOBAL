@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>BADHASA GLOBAL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
+header{background:#151515;padding:20px;border-bottom:1px solid #b99448}
+.logo{font-size:25px;font-weight:900;color:#e6bd68}
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:#171717;border:1px solid #68502c;border-radius:15px;padding:17px;margin:14px 0}
+h2{color:#e6bd68}
+input{display:block;width:100%;padding:14px;margin:10px 0;background:#080808;color:white;border:1px solid #80663c;border-radius:9px}
+button{background:#d7b15f;color:#090909;padding:12px 16px;border:0;border-radius:9px;font-weight:bold;margin:4px}
+button:disabled{opacity:.5}
+.small{color:#aaa;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.game{text-align:center;background:#222;padding:17px 7px;border-radius:12px;border:1px solid #66502e}
+.gold{color:#e6bd68}
+.hidden{display:none}
+.wheel{height:180px;width:180px;margin:20px auto;border:7px solid #d7b15f;border-radius:50%;background:conic-gradient(#d7b15f 0 45deg,#222 45deg 90deg,#d7b15f 90deg 135deg,#222 135deg 180deg,#d7b15f 180deg 225deg,#222 225deg 270deg,#d7b15f 270deg 315deg,#222 315deg);display:grid;place-items:center;font-weight:bold;transition:transform 4s cubic-bezier(.12,.7,.12,1)}
+nav{position:sticky;bottom:0;background:#151515;padding:12px;display:flex;justify-content:space-around}
+nav button{background:transparent;color:#e6bd68}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">BADHASA GLOBAL 🌍</div>
+<div class="small">PLAY • LEARN • CONNECT</div>
+</header>
+<main>
+<section id="auth" class="card">
+<h2>Welcome to BADHASA GLOBAL</h2>
+<p class="small">Create your demo account</p>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="signup()">Sign Up</button>
+<button onclick="login()">Login</button>
+<p id="message" class="small"></p>
+<p class="small">Demo only. Do not enter a real password.</p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2 id="welcome">Welcome</h2>
+<p>My demo points: <b class="gold" id="points">0</b></p>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2>🎮 10 Games</h2>
+<div class="grid">
+<div class="game">👆<p>Tap Tap</p><button onclick="earn(1)">TAP</button></div>
+<div class="game">🏆<p>Win Challenge</p><button onclick="challenge()">PLAY</button></div>
+<div class="game">🎡<p>Spin Wheel</p><button onclick="spin()">SPIN</button></div>
+<div class="game">🎁<p>Lucky Box</p><button onclick="lucky()">OPEN</button></div>
+<div class="game">🧠<p>Memory</p><button onclick="memory()">PLAY</button></div>
+<div class="game">🧩<p>Puzzle</p><button onclick="puzzle()">PLAY</button></div>
+<div class="game">🔢<p>Number Game</p><button onclick="numberGame()">PLAY</button></div>
+<div class="game">🫧<p>Bubble Pop</p><button onclick="earn(1)">POP</button></div>
+<div class="game">🎨<p>Color Match</p><button onclick="colorGame()">PLAY</button></div>
+<div class="game">⚡<p>Speed Game</p><button onclick="speedGame()">PLAY</button></div>
+</div>
+</div>
+
+<div class="card">
+<h2>🎡 Spin Wheel</h2>
+<div class="wheel" id="wheel">NEX</div>
+<button id="spinbutton" onclick="spin()">SPIN NOW</button>
+<p id="spinmessage" class="gold"></p>
+</div>
+
+<div class="card">
+<h2>👤 My Profile</h2>
+<p id="profile"></p>
+<p class="small">BADHASA GLOBAL member</p>
+</div>
+</section>
+<p id="status" class="gold"></p>
+</main>
+<nav>
+<button onclick="home()">🏠 Home</button>
+<button onclick="games()">🎮 Games</button>
+<button onclick="profile()">👤 Profile</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+let player=localStorage.getItem("bg_user");
+let points=Number(localStorage.getItem("bg_points")||0);
+
+function update(){
+$("points").textContent=points;
+localStorage.setItem("bg_points",points);
+}
+function signup(){
+let u=$("username").value.trim(),p=$("password").value;
+if(u.length<3||p.length<6){$("message").textContent="Username 3+ and password 6+ characters.";return}
+if(localStorage.getItem("bg_account_"+u)){ $("message").textContent="Username already exists.";return}
+localStorage.setItem("bg_account_"+u,p);
+player=u;localStorage.setItem("bg_user",u);start();
+}
+function login(){
+let u=$("username").value.trim(),p=$("password").value;
+if(p&&localStorage.getItem("bg_account_"+u)===p){
+player=u;localStorage.setItem("bg_user",u);start();
+}else $("message").textContent="Wrong username or password.";
+}
+function start(){
+$("auth").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+$("welcome").textContent="Welcome, "+player;
+$("profile").textContent="Username: "+player;
+update();
+}
+function logout(){
+localStorage.removeItem("bg_user");
+player=null;
+$("dashboard").classList.add("hidden");
+$("auth").classList.remove("hidden");
+}
+function earn(n){
+points+=n;update();
+$("status").textContent="You earned "+n+" demo points!";
+}
+function challenge(){
+if(Math.random()>.5)earn(5);
+else $("status").textContent="Try again!";
+}
+function lucky(){earn(Math.floor(Math.random()*6)+1)}
+function memory(){
+let a=Math.floor(Math.random()*5)+1;
+let b=Math.floor(Math.random()*5)+1;
+alert("Remember: "+a+" + "+b);
+if(Number(prompt("What is the total?"))===a+b)earn(5);
+}
+function puzzle(){
+if(prompt("Complete: 2, 4, 6, ?")==="8")earn(5);
+else alert("Try again!");
+}
+function numberGame(){
+let n=Math.floor(Math.random()*10)+1;
+if(Number(prompt("Guess 1 to 10"))===n)earn(8);
+else alert("The number was "+n);
+}
+function colorGame(){
+if(prompt("What color is the sky?")?.toLowerCase()==="blue")earn(5);
+else alert("Try again!");
+}
+function speedGame(){
+let t=Date.now();alert("Press OK quickly!");
+if(Date.now()-t<2000)earn(5);
+else alert("Try faster!");
+}
+function spin(){
+let w=$("wheel"),b=$("spinbutton");
+if(b.disabled)return;
+b.disabled=true;
+w.style.transform="rotate("+(1800+Math.random()*1800)+"deg)";
+$("spinmessage").textContent="Spinning...";
+setTimeout(()=>{
+let n=Math.floor(Math.random()*10)+1;
+earn(n);
+$("spinmessage").textContent="You won "+n+" demo points!";
+b.disabled=false;
+},4100);
+}
+function home(){window.scrollTo({top:0,behavior:"smooth"})}
+function games(){$("dashboard").scrollIntoView({behavior:"smooth"})}
+function profile(){$("profile").scrollIntoView({behavior:"smooth"})}
+if(player)start();
+</script>
+</body>
+</html>
