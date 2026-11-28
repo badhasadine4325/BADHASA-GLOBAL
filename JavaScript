@@ -1,0 +1,92 @@
+
+const $ = id => document.getElementById(id);
+let player = localStorage.getItem("nex_user");
+let points = Number(localStorage.getItem("nex_points") || 0);
+
+function update(){
+  $("points").textContent = points;
+  localStorage.setItem("nex_points", points);
+}
+function signup(){
+  const u=$("username").value.trim();
+  const p=$("password").value;
+  if(u.length<3 || p.length<6){
+    $("authmsg").textContent="Username 3+ and password 6+ characters.";
+    return;
+  }
+  if(localStorage.getItem("nex_account_"+u)){
+    $("authmsg").textContent="Username already exists.";
+    return;
+  }
+  localStorage.setItem("nex_account_"+u,p);
+  localStorage.setItem("nex_user",u);
+  player=u; start();
+}
+function login(){
+  const u=$("username").value.trim();
+  const p=$("password").value;
+  if(p && localStorage.getItem("nex_account_"+u)===p){
+    player=u;
+    localStorage.setItem("nex_user",u);
+    start();
+  } else $("authmsg").textContent="Incorrect username or password.";
+}
+function start(){
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("welcome").textContent="Welcome, "+player;
+  $("profile").textContent=player;
+  update();
+}
+function logout(){
+  localStorage.removeItem("nex_user");
+  player=null;
+  $("app").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+}
+function add(n){
+  points+=n; update();
+  $("status").textContent="You earned "+n+" demo points!";
+}
+function tap(){add(1)}
+function challenge(){Math.random()>.5?add(5):$("status").textContent="Try again!"}
+function lucky(){add(Math.floor(Math.random()*6)+1)}
+function memory(){
+  let a=Math.floor(Math.random()*5)+1,b=Math.floor(Math.random()*5)+1;
+  alert("Remember: "+a+" + "+b);
+  if(Number(prompt("What is the total?"))===a+b)add(5);
+}
+function puzzle(){
+  if(prompt("Complete: 2, 4, 6, ?")==="8")add(5);
+  else alert("Answer: 8");
+}
+function numberGame(){
+  let n=Math.floor(Math.random()*10)+1;
+  if(Number(prompt("Guess a number from 1 to 10"))===n)add(8);
+  else alert("The number was "+n);
+}
+function bubble(){add(1)}
+function colorGame(){
+  if(prompt("What color is the sky on a clear day?")?.toLowerCase()==="blue")add(5);
+  else alert("Try again!");
+}
+function speed(){
+  let t=Date.now();alert("Press OK quickly!");
+  if(Date.now()-t<2000)add(5);
+  else alert("Try faster!");
+}
+function showGame(id){$(id).classList.remove("hidden")}
+function spin(){
+  let w=$("wheel");
+  w.style.transform="rotate("+(1800+Math.random()*1800)+"deg)";
+  $("spinmsg").textContent="Spinning...";
+  setTimeout(()=>{
+    let n=Math.floor(Math.random()*10)+1;
+    add(n);
+    $("spinmsg").textContent="You won "+n+" demo points!";
+  },4100);
+}
+function home(){window.scrollTo({top:0,behavior:"smooth"})}
+function games(){$("spin").scrollIntoView({behavior:"smooth"})}
+function profile(){$("profile").scrollIntoView({behavior:"smooth"})}
+if(player)start();
